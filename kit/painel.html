@@ -14,7 +14,7 @@ button{background:#0c0c10;color:#fff;border:0;border-radius:6px;padding:10px 14p
 .m button{background:#2a2a33;margin-top:8px;width:100%}
 </style>
 <h1>Salão Vivo <small id="st"></small></h1>
-<p><button id="som">🔔 Ligar o som</button> <small>Deixe este painel aberto e a tela acesa: sem isso não há aviso.</small></p>
+<p><button id="som">🔔 Ligar o som</button> <small>Deixe este painel aberto e a tela acesa: no celular, mude o bloqueio automático para "nunca" e deixe no carregador. Sem isso não há aviso.</small></p>
 <div id="al"></div>
 <h2>Mesas</h2><div class="g" id="ms"></div>
 <h2>Fila na porta: grupo de <input id="p" type="number" min="1" value="2" style="width:4em"></h2>
@@ -26,7 +26,7 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
 const atender = (mesa) => fetch('/atender?mesa=' + encodeURIComponent(mesa), { method: 'POST', headers: h() }).then(tick);
 const botao = (mesa) => { const b = el('button', 'Atendi'); b.onclick = () => atender(mesa); return b; };
-let vistos = 0;
+let vistos = new Set();
 let audio = null;
 function apitar() {
   if (!audio) return;
@@ -57,8 +57,10 @@ async function tick() {
     if (a.tipo === 'sem_atendimento') x.append(botao(a.mesa));
     return x;
   }));
-  const max = Math.max(0, ...d.alertas.map((a) => a.id));
-  if (max > vistos) { vistos = max; navigator.vibrate?.(300); apitar(); }
+  // chave com a hora: depois de reiniciar o programa a numeração recomeça, e o aviso novo ainda apita
+  const chaves = d.alertas.map((a) => a.id + ':' + a.t);
+  if (chaves.some((k) => !vistos.has(k))) { navigator.vibrate?.(300); apitar(); }
+  vistos = new Set(chaves);
   document.getElementById('ms').replaceChildren(...d.mesas.map((m) => {
     const x = el('div', '', 'm ' + m.estado);
     x.append(el('b', m.nome), el('div', `${m.estado === 'limpar' ? 'a limpar' : m.estado} · ${mmss(m.segundos)}`));
