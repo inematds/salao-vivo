@@ -54,7 +54,7 @@ node kit/camera.js --fonte gravacao.mp4 --mesas mesas.json --referencia vazio.jp
 4. Run it live with the dashboard available only on this computer (http://127.0.0.1:8787/).
 
 ```bash
-node kit/camera.js --fonte "rtsp://USUARIO:SENHA@192.168.0.10:554/stream" --mesas mesas.json --referencia vazio.jpg
+node kit/camera.js --fonte "rtsp://USER:PASSWORD@192.168.0.10:554/stream" --mesas mesas.json --referencia vazio.jpg
 ```
 
 In the panel, tap **Ligar o som** (turn sound on). There are no notifications: the screen must stay open. Two cameras mean two processes, each with its own `--porta`, `--mesas` and `--dados`.
@@ -62,9 +62,9 @@ In the panel, tap **Ligar o som** (turn sound on). There are no notifications: t
 5. Open the dashboard on a phone connected to the restaurant’s network.
 
 ```bash
-export SALAO_CHAVE="uma-frase-longa"
+export SALAO_CHAVE="a-long-phrase"
 node kit/camera.js --fonte "$CAMERA" --mesas mesas.json --referencia vazio.jpg --host 0.0.0.0
-# On your phone: http://IP-DO-COMPUTADOR:8787/#chave=uma-frase-longa
+# On your phone: http://COMPUTER-IP:8787/#chave=a-long-phrase
 ```
 
 The dashboard uses plain HTTP. Use it only on a network you control. Keep it off guest Wi-Fi and the public internet. The camera password goes in the RTSP address and appears in that computer’s process list. Keep the password out of project files.
