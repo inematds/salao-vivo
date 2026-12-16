@@ -99,6 +99,23 @@ test('visão: acha gente e prato, e ignora mudança geral de luz', () => {
   assert.equal(l.M3.presenca, false);
 });
 
+test('--referencia: foto do salão vazio vale mesmo se o vídeo já começa com gente', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'salao-'));
+  try {
+    const raw = ['-f', 'rawvideo', '-pix_fmt', 'gray', '-s', '320x180', '-r', '2', '-i', '-'];
+    const ff = (saida, buf, ...extra) => spawnSync('ffmpeg', ['-v', 'error', ...raw, ...extra, join(dir, saida)], { input: buf, maxBuffer: 1 << 26 });
+    assert.equal(ff('vazio.jpg', Buffer.from(quadro(0)), '-frames:v', '1').status, 0);
+    const q = Array.from({ length: 80 }, (_, i) => quadro(i / 2, { M2: 'gente' }));
+    assert.equal(ff('v.mkv', Buffer.concat(q), '-c:v', 'ffv1').status, 0);
+    writeFileSync(join(dir, 'mesas.json'), JSON.stringify({ mesas: MESAS_EXEMPLO }));
+    const r = spawnSync('node', [join(import.meta.dirname, '../kit/camera.js'), '--fonte', join(dir, 'v.mkv'), '--mesas', join(dir, 'mesas.json'), '--referencia', join(dir, 'vazio.jpg'), '--dados', join(dir, 'd'), '--porta', '0', '--rapido'], { encoding: 'utf8', timeout: 60000 });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /Mesa 1: livre · Mesa 2: ocupada · Mesa 3: livre/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('ponta a ponta: arquivo de vídeo passa pelo ffmpeg e dá os dois alertas', () => {
   const dir = mkdtempSync(join(tmpdir(), 'salao-'));
   try {

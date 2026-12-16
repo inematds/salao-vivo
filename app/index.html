@@ -161,6 +161,8 @@ function trocar(novo, texto) {
   $('sim').className = novo === 'sim' ? 'on' : '';
   $('msg').textContent = texto;
   reiniciar();
+  $('al').replaceChildren(); $('fi').textContent = ''; $('rel').textContent = '';
+  if (novo !== 'sim') { g.fillStyle = '#222'; g.fillRect(0, 0, 640, 360); }
   if (novo === 'sim') { video.pause(); cena(); gp.drawImage(tela, 0, 0, 320, 180); fotografar(); }
 }
 function fotografar() {
@@ -179,6 +181,7 @@ $('arq').onchange = (e) => {
   video.play();
   trocar('video', 'Marque as mesas, pare num momento com o salão vazio e toque em "Salão está vazio agora".');
 };
+video.onerror = () => { $('msg').textContent = 'Este navegador não abriu o vídeo. Tente outro arquivo (MP4 H.264 ou WebM).'; };
 $('cam').onclick = async () => {
   try {
     const s = await navigator.mediaDevices.getUserMedia({ video: true });
