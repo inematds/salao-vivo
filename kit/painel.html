@@ -14,6 +14,7 @@ button{background:#0c0c10;color:#fff;border:0;border-radius:6px;padding:10px 14p
 .m button{background:#2a2a33;margin-top:8px;width:100%}
 </style>
 <h1>Salão Vivo <small id="st"></small></h1>
+<p><button id="som">🔔 Ligar o som</button> <small>Deixe este painel aberto e a tela acesa: sem isso não há aviso.</small></p>
 <div id="al"></div>
 <h2>Mesas</h2><div class="g" id="ms"></div>
 <h2>Fila na porta: grupo de <input id="p" type="number" min="1" value="2" style="width:4em"></h2>
@@ -26,6 +27,23 @@ const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) 
 const atender = (mesa) => fetch('/atender?mesa=' + encodeURIComponent(mesa), { method: 'POST', headers: h() }).then(tick);
 const botao = (mesa) => { const b = el('button', 'Atendi'); b.onclick = () => atender(mesa); return b; };
 let vistos = 0;
+let audio = null;
+function apitar() {
+  if (!audio) return;
+  for (const ini of [0, 0.35]) {
+    const o = audio.createOscillator(), v = audio.createGain();
+    o.frequency.value = 880; v.gain.value = 0.3;
+    o.connect(v).connect(audio.destination);
+    o.start(audio.currentTime + ini); o.stop(audio.currentTime + ini + 0.25);
+  }
+}
+document.getElementById('som').onclick = (e) => {
+  audio ??= new AudioContext();
+  audio.resume();
+  apitar();
+  navigator.wakeLock?.request('screen').catch(() => {});
+  e.target.textContent = '🔔 Som ligado (testar)';
+};
 async function tick() {
   const r = await fetch('/estado?pessoas=' + document.getElementById('p').value, { headers: h() }).catch(() => null);
   const st = document.getElementById('st');
@@ -40,7 +58,7 @@ async function tick() {
     return x;
   }));
   const max = Math.max(0, ...d.alertas.map((a) => a.id));
-  if (max > vistos) { vistos = max; navigator.vibrate?.(300); }
+  if (max > vistos) { vistos = max; navigator.vibrate?.(300); apitar(); }
   document.getElementById('ms').replaceChildren(...d.mesas.map((m) => {
     const x = el('div', '', 'm ' + m.estado);
     x.append(el('b', m.nome), el('div', `${m.estado === 'limpar' ? 'a limpar' : m.estado} · ${mmss(m.segundos)}`));

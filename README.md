@@ -57,6 +57,8 @@ node kit/camera.js --fonte gravacao.mp4 --mesas mesas.json --referencia vazio.jp
 node kit/camera.js --fonte "rtsp://USUARIO:SENHA@192.168.0.10:554/stream" --mesas mesas.json --referencia vazio.jpg
 ```
 
+No painel, toque em **Ligar o som**. Não há notificação: a tela precisa ficar aberta. Duas câmeras são dois processos, cada um com seu `--porta`, `--mesas` e `--dados`.
+
 5. Painel no celular, na rede do restaurante:
 
 ```bash

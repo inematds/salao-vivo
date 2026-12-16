@@ -57,6 +57,8 @@ node kit/camera.js --fonte gravacao.mp4 --mesas mesas.json --referencia vazio.jp
 node kit/camera.js --fonte "rtsp://USUARIO:SENHA@192.168.0.10:554/stream" --mesas mesas.json --referencia vazio.jpg
 ```
 
+En el panel, toca **Ligar o som** (activar el sonido). No hay notificaciones: la pantalla debe quedar abierta. Dos cámaras son dos procesos, cada uno con su `--porta`, `--mesas` y `--dados`.
+
 5. Para abrir el panel en el celular, conéctalo a la red del restaurante.
 
 ```bash

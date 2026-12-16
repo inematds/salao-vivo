@@ -57,6 +57,8 @@ node kit/camera.js --fonte gravacao.mp4 --mesas mesas.json --referencia vazio.jp
 node kit/camera.js --fonte "rtsp://USUARIO:SENHA@192.168.0.10:554/stream" --mesas mesas.json --referencia vazio.jpg
 ```
 
+In the panel, tap **Ligar o som** (turn sound on). There are no notifications: the screen must stay open. Two cameras mean two processes, each with its own `--porta`, `--mesas` and `--dados`.
+
 5. Open the dashboard on a phone connected to the restaurant’s network.
 
 ```bash
