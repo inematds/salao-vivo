@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salão Vivo — see which table is waiting</title>
+<meta name="description" content="Did your table wait without anyone noticing? Salão Vivo uses the camera you already have to send alerts to your phone when a table needs a server, needs cleaning, or will open up soon.">
+<meta property="og:title" content="A table waited 5 minutes. Your phone tells you which one.">
+<meta property="og:description" content="Use your dining room camera to keep an eye on your tables. Free at inema.club.">
+<meta property="og:image" content="https://inematds.github.io/salao-vivo/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/salao-vivo/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/salao-vivo/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/salao-vivo/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+.relogio{display:flex;flex-direction:column;gap:6px}
+.relogio b{font:700 1.05rem "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.relogio b.r{border-color:var(--bad);color:var(--bad)}
+.aviso-cel{margin-top:12px;background:#FACC15;color:#0c0c10;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif}
+.botao-cena{margin-top:10px;border:1px solid var(--ok);color:var(--ok);border-radius:8px;padding:8px;text-align:center;font:700 .9rem Sora,sans-serif}
+.mesas3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mz{border:2px solid var(--line);border-radius:12px;padding:16px 4px;text-align:center;font-size:1.7rem}
+.mz small{display:block;font:600 .72rem Sora,sans-serif}
+.mz.verm{border-color:#ef4444}.mz.amar{border-color:#FACC15}.mz.verd{border-color:#22c55e}
+.porta{font:600 .9rem Sora,sans-serif;margin-bottom:8px}
+.ordem{margin:0;padding-left:1.2em;display:grid;gap:8px}
+.barras{display:flex;align-items:flex-end;gap:10px;height:130px;font:600 .72rem Sora,sans-serif;text-align:center}
+.barras div{flex:1}.barras i{display:block;background:#3B9EFF;border-radius:6px 6px 0 0;margin-bottom:4px}
+.barras .pico i{background:#FACC15}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🍽️ Salão Vivo</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections"><a href="#jeitos">The 4 alerts</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#prova">Measured</a></nav>
+  <span class="lang" aria-label="Language"><a href="../">PT</a><a class="on" aria-current="true" href="./">EN</a><a href="../es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Salão Vivo</span> <span class="esp">Keep an eye on your restaurant’s tables with the camera you already have</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">A table is waiting.</span> <span class="l">Your phone points it out.</span> <span class="l">Use the camera you have.</span></span>
+</h1>
+<p class="lead">During the rush, guests can sit down and wait without anyone noticing. Salão Vivo uses your dining room camera to watch the tables and track wait times. It tells you which table has waited 5 minutes for a server, which table needs cleaning, and which table is likely to open up next. It’s a free kit you can try in your restaurant.</p>
+</div>
+<figure class="f2"><img alt="Salão Vivo uses your restaurant’s existing camera to show you which table is waiting" height="788" src="../assets/banner-en.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copy the prompt and get started</a>
+<a class="btn ghost" href="../../app/">See the simulated dining room</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free and open. The simulated dining room runs in your browser with no installation needed.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>No facial recognition. The camera footage stays on your computer.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Tested with a simulated dining room and a video made for testing. Testing in a real restaurant is still pending.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Restaurant dining room with tables" height="733" src="../assets/hero.jpg" width="1100"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">In one sentence</p>
+<p class="frase"><strong>You know right away which table needs attention, using the camera your restaurant already has.</strong> The free kit comes with three things:</p>
+<ul class="tres-j">
+<li>the program that watches each table and tracks time;</li>
+<li>the dashboard on your phone, with alerts and the "Atendi" button;</li>
+<li>the weekly report showing your busiest times.</li>
+</ul>
+<p class="mut">A computer at the restaurant stays on during service and receives the camera feed.</p>
+<h2 style="margin-top:44px">How the program sees a table</h2>
+<p class="sub">You save a picture of the empty dining room and mark each table with four taps. Then the program compares what it sees with the picture. If something has changed and is moving, the table is occupied. If something has changed and is still, there are dishes left on the table. If the table looks the same as in the picture, it's available.</p>
+<p class="analogia"><b>Like in everyday life:</b> it's like a spot-the-difference game. The program only checks what has changed at each table since the picture of the empty dining room was taken, without knowing who's there.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Who it is for</p>
+<h2>It’s for you if…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Restaurant owner looking out over a full dining room" class="quem-img" height="507" loading="lazy" src="../assets/quem-pico.jpg" width="760"/>
+<h3>You lose track of tables during the rush</h3>
+<p>Three orders, a check, and the phone is ringing. Meanwhile, a couple sat down in the corner and no one went over to greet them.</p>
+<p class="usa">Use the 5-minute alert</p></article>
+<article class="pub"><img alt="Restaurant owner facing a line at the door" class="quem-img" height="507" loading="lazy" src="../assets/quem-fila.jpg" width="760"/>
+<h3>You have a line at the door</h3>
+<p>Some tables are empty but still have dirty dishes. People are waiting outside. You want to know which table to clear and which one will open up first.</p>
+<p class="usa">Use table clearing and the waitlist</p></article>
+<article class="pub"><img alt="Restaurant owner writing the staff schedule in a notebook" class="quem-img" height="507" loading="lazy" src="../assets/quem-escala.jpg" width="760"/>
+<h3>You guess how many people to schedule</h3>
+<p>You have too many people working on Tuesday and too few on Saturday. The table log shows when your dining room actually fills up.</p>
+<p class="usa">Use the weekly report</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Salão Vivo features" height="788" loading="lazy" src="../assets/banner-grade-en.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">How it works</p>
+<h2>From camera to alert in 3 steps</h2>
+<p class="sub">You set it up once. Then the program keeps track of tables during service.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>You mark the tables</h3></header>
+<div class="quem"><span class="tag">You</span><p>Tap the four corners of each table in the camera view. Save an image of the empty dining room.</p></div>
+<p class="porque"><span>Why</span> The camera needs to stay in place. If it moves, mark the tables again.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>The program tracks each table</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>It checks two images per second. It shows whether the table is available, occupied, or waiting to be cleaned, along with a timer.</p></div>
+<p class="porque"><span>Why</span> People passing by don’t count. Someone has to stay at the table for a few seconds.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>The staff gets an alert</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>It shows the alert on the dashboard open on the phone.</p></div>
+<div class="quem"><span class="tag">You</span><p>Whoever went to the table taps "Atendi".</p></div>
+<p class="porque"><span>Why</span> The camera can’t tell who’s a server. Tapping the button tells the program someone went to the table.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">The 4 alerts</p>
+<h2>Waiting tables, dirty tables, the waitlist, and peak hours</h2>
+<p class="sub">These examples use made-up tables and times to show what appears on the screen.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan" data-cena="5" data-ms="800"><div class="ctl"><span>Table 4, Saturday</span><button data-btn="" type="button">Pause</button></div>
+<div class="relogio"><b data-at="1">0:00 seated</b><b data-at="2">2:00</b><b data-at="3">4:00</b><b class="r" data-at="4">5:00 still waiting for a server</b></div>
+<div class="aviso-cel" data-at="4">📱 Table 4: 5 min without a server</div>
+<div class="botao-cena" data-at="5">✓ "Atendi"</div></div>
+<div class="jl-txt">
+<p class="num">Alert 1</p>
+<h3>Waiting table</h3>
+<p class="bom">Even the table in the corner gets attention.</p>
+<p>The timer starts when the party sits down. If 5 minutes go by without anyone selecting "Atendi", the dashboard shows which table is waiting. You can adjust the time.</p>
+<p class="analogia">Like in everyday life: an oven timer. It lets you know when time is up, so you don't have to watch the clock.</p>
+<ul class="chips"><li>5 minutes, adjustable</li><li>one alert per table</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="4" data-ms="900"><div class="ctl"><span>Table 2 just left</span><button data-btn="" type="button">Pause</button></div>
+<div class="mesas3"><div class="mz verm" data-at="1">👥<small>occupied</small></div><div class="mz amar" data-at="2">🍽️<small>needs cleaning</small></div><div class="mz verd" data-at="4">✨<small>available</small></div></div>
+<div class="aviso-cel" data-at="3">📱 Table 2 needs cleaning</div></div>
+<div class="jl-txt">
+<p class="num">Alert 2</p>
+<h3>Table needs cleaning</h3>
+<p class="bom">The next party can sit down sooner.</p>
+<p>If movement stops and the dishes are still there after a minute and a half, the dashboard sends an alert. When the table looks like it does in the photo of the empty dining room, the dashboard marks it available automatically.</p>
+<p class="analogia">Like in everyday life: the seat belt light in your car. It goes off once you buckle up.</p>
+<ul class="chips"><li>available, occupied, needs cleaning</li><li>clears automatically</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="4" data-ms="900"><div class="ctl"><span>Party of 2 at the door</span><button data-btn="" type="button">Pause</button></div>
+<div class="porta">🧑‍🤝‍🧑 waiting</div>
+<ol class="ordem"><li data-at="1"><b>Table 1</b> available now</li><li data-at="2"><b>Table 2</b> needs cleaning, about 3 min</li><li data-at="3"><b>Table 5</b> occupied the longest</li></ol>
+<div class="aviso-cel" data-at="4">Seat the party at Table 1</div></div>
+<div class="jl-txt">
+<p class="num">Alert 3</p>
+<h3>Waitlist</h3>
+<p class="bom">Check the dashboard when guests ask how long the wait is.</p>
+<p>Enter the party size. The dashboard lists tables that fit the party. Available tables come first, followed by tables that need cleaning, then tables that have been occupied the longest. Wait times are estimates.</p>
+<p class="analogia">Like in everyday life: the bank gives you a number while you wait. Here, you get a table number.</p>
+<ul class="chips"><li>by party size</li><li>estimated wait</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="5" data-ms="600"><div class="ctl"><span>A sample Saturday</span><button data-btn="" type="button">Pause</button></div>
+<div class="barras"><div data-at="1"><i style="height:30px"></i>12h</div><div data-at="2"><i style="height:54px"></i>13h</div><div data-at="3"><i style="height:44px"></i>19h</div><div class="pico" data-at="4"><i style="height:100px"></i>20h</div><div data-at="5"><i style="height:70px"></i>21h</div></div>
+<div class="aviso-cel" data-at="5">20h: 9 tables, schedule 3 servers</div></div>
+<div class="jl-txt">
+<p class="num">Alert 4</p>
+<h3>Peak hours</h3>
+<p class="bom">Build your staff schedule around how busy the dining room gets.</p>
+<p>The report counts tables by day and hour. It suggests how many servers to schedule based on how many tables you assign to each server. The default is one server for every four tables. The report only covers days when the program was running.</p>
+<p class="analogia">Like in everyday life: a notebook that keeps track of who owes you money, so you don't have to remember.</p>
+<ul class="chips"><li>by day and hour</li><li>you choose the tables per server</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>Waiting table</th><th>Cleaning</th><th>Waitlist</th><th>Peak hours</th></tr></thead>
+<tbody>
+<tr><th>When it appears</th><td>5 min without selecting "Atendi"</td><td>dishes left on the table</td><td>when you ask</td><td>after service</td></tr>
+<tr><th>Who uses it</th><td>server</td><td>person who cleans tables</td><td>host</td><td>person who schedules staff</td></tr>
+<tr><th>What to do</th><td>go to the table and select "Atendi"</td><td>clean the table</td><td>seat the party</td><td>adjust staffing</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Important questions</p>
+<h2>Two questions before you turn on the camera</h2>
+<div class="questao">
+<h3 class="q-tit">1. Will it work in my dining room?</h3>
+<p class="sub">We don’t know yet. The kit passed tests in a simulated dining room and with a video made for testing. It has yet to be used in a real restaurant.</p>
+<div class="duas">
+<div class="bloco">
+<h3>What can get in the way</h3>
+<p>A camera mounted too low or off to the side, a server standing in front of a table, sunlight coming through a window, a chair moved out of place, or a guest who sits still for a long time.</p>
+</div>
+<div class="bloco">
+<h3>How to test it safely</h3>
+<p>Record one meal service, run the kit on the recording, and compare the results with what you saw. Wait until you’ve done that before sharing alerts with your team.</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> When you hire someone new, you check their work first. Then you trust them to do it on their own.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit">2. Can I record guests and staff?</h3>
+<p class="sub">Using a camera in the dining room is subject to Brazil’s data protection law (LGPD). The kit helps keep stored data to a minimum. The restaurant is still responsible for following the law.</p>
+<div class="duas">
+<div class="bloco">
+<h3>What the kit does</h3>
+<ul class="lista sim">
+<li><div><strong>Doesn’t identify anyone</strong><span>It uses no facial recognition.</span></div></li>
+<li><div><strong>Doesn’t save footage</strong><span>It only logs when each table was occupied and when it was served.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What you’re responsible for</h3>
+<ul class="lista">
+<li><div><strong>Let people know when they come in</strong><span>Post a sign that says there’s a camera and explains what it’s for.</span></div></li>
+<li><div><strong>Talk to your team</strong><span>Use alerts to track tables. Don’t use them to watch people. If you’re unsure, talk to whoever handles legal matters for the restaurant.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> You can count how many chairs are occupied without knowing anyone’s name.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Before you install</p>
+<h2>What you’ll need and what the kit can promise</h2>
+<div class="duas">
+<div class="bloco">
+<h3>You’ll need</h3>
+<ul class="lista sim">
+<li><div><strong>A fixed camera with a view of the tables</strong><span>A security camera works if it streams video over the network. Your camera installer can give you the stream’s RTSP address.</span></div></li>
+<li><div><strong>A computer that stays on at the restaurant</strong><span>It needs two free programs, Node.js and FFmpeg. Your AI can install them with your approval.</span></div></li>
+<li><div><strong>Claude Code or Codex</strong><span>These AI tools can work with files on your computer, making setup easier. The kit is free. The AI uses your subscription. Tested on Linux on December 16, 2026.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the kit doesn’t promise</h3>
+<ul class="lista">
+<li><div><strong>Higher sales</strong><span>We haven’t measured sales gains in restaurants.</span></div></li>
+<li><div><strong>Getting every table right</strong><span>The kit detects changes in the video. It can’t tell what’s happening at the table.</span></div></li>
+<li><div><strong>Automatic phone alerts</strong><span>Alerts appear on the dashboard while it’s open on your screen.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">In practice</p>
+<h2>To get started, paste this prompt into your AI</h2>
+<ol class="tres">
+<li><p>Open the <a href="../../app/">restaurant simulator</a> in your browser.</p></li>
+<li><p>Open Claude Code or Codex in one of your folders and paste the prompt.</p></li>
+<li><p>Before going live, run your first test with a recording that shows the dining room both empty and full.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>This prompt is for the AI. Just copy it.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copy the prompt</span></button>
+</div>
+<pre id="pedidoTxt">Read the README and PLAYBOOK.md in the https://github.com/inematds/salao-vivo repository. In plain language, explain what the kit can and can’t do. Wait for my approval before installing or changing anything. Once I approve, download the kit to one of my folders, install anything it needs, run the tests, and show me the results. Then help me mark the tables in a recording of my dining room. Run the kit on that recording and compare the alerts with what happened. Only then help me connect the kit to the camera. Never show the camera password on screen or save it in the project.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Want to try it without installing anything?</h3><p class="mut">Open the <a href="../../app/">restaurant simulator</a>. You can also test your own video. It stays on your device.</p></div>
+<div class="bloco"><h3>Where can you download it?</h3><p class="mut">There’s no installer. You can get the kit from <a href="https://github.com/inematds/salao-vivo" target="_blank" rel="noopener">github.com/inematds/salao-vivo</a>.</p></div>
+<div class="bloco"><h3>Are you technical?</h3><p class="mut">You’ll find the commands in the <a href="https://github.com/inematds/salao-vivo/blob/main/README.en.md" target="_blank" rel="noopener">README</a>. To build it from scratch, see the <a href="https://github.com/inematds/salao-vivo/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">playbook</a>.</p></div>
+</div>
+</div></div></section>
+
+<!-- VIDEO: explicavideo salao-vivo -->
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Measured</p>
+<h2>What was tested and what wasn't</h2>
+<div class="numeros">
+<div class="numero"><b>10 out of 10</b><span>automated tests passed on December 16, 2026, including tests for the 5-minute alert, cleanup, the queue, and the report.</span></div>
+<div class="numero"><b>1</b><span>end-to-end test used a video made for the test. Both alerts went out.</span></div>
+<div class="numero"><b>0</b><span>real restaurants tested so far.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">The idea came from a video ad about AI in restaurants. We created the code and images for this project.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Questions</p>
+<h2>Questions before you get started</h2>
+<div class="faq">
+<details><summary>Do I need to buy a new camera?</summary><p>Not necessarily. If your camera stays in place, can see the tables, and streams video over your network, you can try it.</p></details>
+<details><summary>Do I need to know how to code?</summary><p>You can view the simulated dining room without coding. To install the program, use the prompt above. Your AI will handle the steps and ask before taking action.</p></details>
+<details><summary>Does it cost anything?</summary><p>The kit is free and open source. It monitors the tables without a paid service. The AI that helps you install it uses your subscription.</p></details>
+<details><summary>Does the video go online?</summary><p>No. The program runs on your computer, and the dashboard stays on your local network.</p></details>
+<details><summary>Does it know when the server arrives?</summary><p>No. Someone taps "Atendi". There’s no need to recognize anyone.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>How many tables were left waiting today without anyone noticing?</h2>
+<p>Salão Vivo is free to use right in your browser at inema.club.</p>
+<div class="cta"><a class="btn" href="#comecar">Copy the prompt and get started</a></div>
+<p class="tresv"><a href="https://github.com/inematds/salao-vivo/blob/main/PLAYBOOK.md">Build from scratch (playbook)</a> · <a href="https://github.com/inematds/salao-vivo">The kit on GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>Salão Vivo · an INEMA kit</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/salao-vivo" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Light theme", "temaEscuro": "Dark theme", "copiado": "Copied", "avisoCopiado": "Prompt copied.", "selecione": "Select the text and copy", "pausar": "Pause", "repetir": "Replay"};
+(function(){
+  var K='salao-vivo-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>

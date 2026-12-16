@@ -1,0 +1,6 @@
+dados/
+mesas.json
+*.mp4
+*.mkv
+vazio.jpg
+.env

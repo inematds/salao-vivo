@@ -1,0 +1,99 @@
+# Salão Vivo
+
+[![Salão Vivo](guia/assets/banner.jpg)](https://inematds.github.io/salao-vivo/guia/)
+
+**🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
+
+## O que é
+
+Um kit grátis para restaurante que já tem câmera no salão. Ele olha cada mesa, conta o tempo e avisa num painel no celular quando um grupo está há 5 minutos sem garçom, quando uma mesa precisa de limpeza, qual deve liberar primeiro e em que horários o salão enche. Não identifica pessoas. Foi testado com salão simulado e vídeo de teste, ainda não num restaurante real.
+
+## 📖 Guia de uso
+
+**https://inematds.github.io/salao-vivo/guia/** · Salão simulado no navegador: https://inematds.github.io/salao-vivo/app/
+
+Para começar pela sua IA, cole no Claude Code ou no Codex:
+
+```
+Leia o repositório https://github.com/inematds/salao-vivo (o README e o PLAYBOOK.md). Me explique em linguagem simples o que ele faz e o que não faz. Não instale nem mude nada antes do meu sim.
+```
+
+---
+
+## Instalação técnica
+
+Precisa de Node.js 20.11 ou mais novo e `ffmpeg` no PATH. Sem dependências do npm. Testado em Linux com Node 24.
+
+```bash
+git clone https://github.com/inematds/salao-vivo && cd salao-vivo
+npm test
+```
+
+### Arquivos
+
+| Arquivo | Para quê |
+|---|---|
+| `kit/motor.js` | Regras: livre, ocupada, limpar, aviso de 5 min, fila |
+| `kit/visao.js` | Compara cada zona de mesa com o salão vazio (sem modelo de IA) |
+| `kit/relatorio.js` | Picos por dia e hora e garçons sugeridos |
+| `kit/camera.js` | Lê RTSP ou arquivo pelo ffmpeg e serve o painel |
+| `kit/painel.html` | Painel do celular, com "Atendi" e fila |
+| `kit/cena.js` | Salão sintético usado nos testes |
+| `app/index.html` | Demo no navegador; marca mesas e baixa o `mesas.json` |
+
+### Usar
+
+1. Abra o [demo](https://inematds.github.io/salao-vivo/app/), toque em **Meu vídeo** (uma gravação da sua câmera), marque as mesas e baixe o `mesas.json`.
+2. Guarde uma foto do salão vazio, do mesmo ângulo: `vazio.jpg`.
+3. Teste numa gravação:
+
+```bash
+node kit/camera.js --fonte gravacao.mp4 --mesas mesas.json --referencia vazio.jpg --rapido
+```
+
+4. Ao vivo, com o painel só neste computador (http://127.0.0.1:8787/):
+
+```bash
+node kit/camera.js --fonte "rtsp://USUARIO:SENHA@192.168.0.10:554/stream" --mesas mesas.json --referencia vazio.jpg
+```
+
+5. Painel no celular, na rede do restaurante:
+
+```bash
+export SALAO_CHAVE="uma-frase-longa"
+node kit/camera.js --fonte "$CAMERA" --mesas mesas.json --referencia vazio.jpg --host 0.0.0.0
+# no celular: http://IP-DO-COMPUTADOR:8787/#chave=uma-frase-longa
+```
+
+O painel usa HTTP simples: use só numa rede sua, nunca no Wi-Fi dos clientes e nunca exposto à internet. A senha da câmera vai no endereço RTSP: não grave em arquivo do projeto, e saiba que ela aparece na lista de processos daquele computador.
+
+6. Relatório: `node kit/camera.js --relatorio --mesas-por-garcom 4`
+
+### Ajustes
+
+No `mesas.json`, além de `mesas`, cabem `limites` (`atencaoSeg`, `ocupaSeg`, `liberaSeg`, `paradaSeg`, `reocupaSeg`) e `visao` (`difPixel`, `fracPresenca`, `difMov`, `fracMov`).
+
+### Limites conhecidos
+
+- A visão é por diferença de imagem. Garçom parado na frente da mesa, sol na janela ou cadeira fora do lugar podem confundir. Se o salão muda (luz do dia para a noite), tire outra foto de referência.
+- Sem referência (`--referencia`), o primeiro quadro é tomado como salão vazio.
+- "Atendi" é manual: o programa não sabe quem é garçom.
+- A fila é estimativa.
+- Nunca foi usado num restaurante real.
+
+## O processo, do início ao fim
+
+1. 🧠 Sessão: instalar e rodar `npm test`.
+2. 🧠 Dono do restaurante: gravar um serviço e tirar a foto do salão vazio.
+3. 🧠 Sessão: marcar as mesas no demo e baixar `mesas.json`.
+4. 🧠 Sessão: `node kit/camera.js --fonte gravacao.mp4 --mesas mesas.json --referencia vazio.jpg --rapido` e comparar os avisos com o que aconteceu; ajustar `limites` e `visao`.
+5. ⚙️ Programa: rodar ao vivo durante o serviço (passos 4 e 5 de Usar) e gravar `dados/sessoes.jsonl`.
+6. 🧠 Dono: `node kit/camera.js --relatorio` e ajustar a escala.
+
+## Privacidade
+
+Sem reconhecimento facial, sem gravação de imagem: só hora de início, fim e atendimento por mesa. Câmera no salão continua sujeita à LGPD: avise clientes e equipe.
+
+## Licença
+
+MIT. [PLAYBOOK.md](PLAYBOOK.md) · [INEMA.CLUB](https://inema.club)

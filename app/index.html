@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salão Vivo · demonstração</title>
+<style>
+body{margin:0;background:#0c0c10;color:#f4f4f5;font:16px/1.5 system-ui,sans-serif;padding:16px;max-width:980px;margin-inline:auto}
+h1{font-size:22px;margin:8px 0}h2{font-size:16px;color:#a1a1aa;margin:20px 0 8px}a{color:#FACC15}
+canvas{width:100%;border-radius:10px;background:#222;touch-action:manipulation;display:block}
+button,label.b,input[type=number]{background:#24242d;color:#fff;border:1px solid #3f3f46;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+button.on{background:#FACC15;color:#0c0c10}
+.l{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.a{background:#FACC15;color:#0c0c10;border-radius:8px;padding:9px 12px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.a button{background:#0c0c10}
+pre{background:#17171d;padding:12px;border-radius:10px;overflow:auto;font-size:13px;white-space:pre-wrap}
+</style>
+<p><a href="../guia/">← Guia do projeto</a></p>
+<h1>Salão Vivo</h1>
+<div class="l">
+  <button id="sim" class="on">Salão simulado</button>
+  <label class="b">Meu vídeo<input id="arq" type="file" accept="video/*" hidden></label>
+  <button id="cam">Minha câmera</button>
+  <button id="ref" title="Fotografa o salão vazio">Salão está vazio agora</button>
+  <button id="marcar">Marcar mesa (4 toques)</button>
+  <button id="baixar">Baixar mesas.json</button>
+</div>
+<p id="msg"></p>
+<canvas id="c" width="640" height="360"></canvas>
+<div id="al"></div>
+<h2>Fila na porta, grupo de <input id="p" type="number" min="1" value="2" style="width:5em"></h2>
+<div id="fi"></div>
+<h2>Relatório de pico</h2>
+<pre id="rel"></pre>
+<p>O vídeo fica no seu aparelho: nada é enviado. Não há reconhecimento facial nem identificação de pessoas.</p>
+<script type="module">
+import { criarSalao } from '../kit/motor.js';
+import { criarVisao, cinza } from '../kit/visao.js';
+import { relatorio, emTexto } from '../kit/relatorio.js';
+
+const $ = (id) => document.getElementById(id);
+const tela = $('c');
+const g = tela.getContext('2d');
+const pequeno = Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
+const gp = pequeno.getContext('2d', { willReadFrequently: true });
+const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, loop: true });
+
+const ret = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+const EXEMPLO = [
+  { id: 'M1', nome: 'Mesa 1', lugares: 2, pontos: ret(0.06, 0.1, 0.24, 0.34) },
+  { id: 'M2', nome: 'Mesa 2', lugares: 4, pontos: ret(0.38, 0.1, 0.24, 0.34) },
+  { id: 'M3', nome: 'Mesa 3', lugares: 4, pontos: ret(0.7, 0.1, 0.24, 0.34) },
+  { id: 'M4', nome: 'Mesa 4', lugares: 2, pontos: ret(0.06, 0.56, 0.24, 0.34) },
+  { id: 'M5', nome: 'Mesa 5', lugares: 4, pontos: ret(0.38, 0.56, 0.24, 0.34) },
+  { id: 'M6', nome: 'Mesa 6', lugares: 6, pontos: ret(0.7, 0.56, 0.24, 0.34) },
+];
+// no simulado o tempo anda 20x: 5 minutos passam em 15 segundos
+const RITMO = { M1: [[20, 560, 800]], M2: [[60, 900, 1150]], M3: [[300, 1300, 1500]], M4: [[150, 700, 900]], M5: [[400, 1500, 1700]], M6: [[600, 1100, 1350]] };
+const CICLO = 1900;
+
+let modo = 'sim';
+let mesas = EXEMPLO;
+let salao, visao, t = 0, marcando = null, ultimo = 0;
+const zero = new Date(); zero.setHours(20, 0, 0, 0);
+const base = zero.getTime() / 1000;
+
+function reiniciar() {
+  salao = mesas.length ? criarSalao({ mesas }) : null;
+  visao = mesas.length ? criarVisao({ mesas, largura: 320, altura: 180 }) : null;
+  t = 0;
+}
+
+function cena() {
+  g.fillStyle = '#5b5b63';
+  g.fillRect(0, 0, 640, 360);
+  const c = t % CICLO;
+  for (const m of EXEMPLO) {
+    const x = m.pontos[0][0] * 640, y = m.pontos[0][1] * 360, w = 0.24 * 640, h = 0.34 * 360;
+    g.fillStyle = '#9a8466';
+    g.fillRect(x + w * 0.2, y + h * 0.28, w * 0.6, h * 0.44);
+    const [chega, sai, limpo] = RITMO[m.id][0];
+    if (c >= sai && c < limpo) {
+      g.fillStyle = '#f4f4f5';
+      for (const dx of [0.3, 0.55]) g.fillRect(x + w * dx, y + h * 0.38, w * 0.16, h * 0.24);
+    }
+    if (c >= chega && c < sai) {
+      const j = Math.floor(t / 2) % 2 ? 7 : 0;
+      for (const [dx, cor] of [[0.12, '#1d2a44'], [0.88, '#e9c7ad']]) {
+        g.fillStyle = cor;
+        g.beginPath();
+        g.arc(x + w * dx + (dx < 0.5 ? j : -j), y + h * 0.5, h * 0.2, 0, 7);
+        g.fill();
+      }
+    }
+  }
+}
+
+function desenharZonas() {
+  const estados = salao?.estado(base + t).mesas ?? [];
+  g.font = 'bold 14px system-ui';
+  for (const m of mesas) {
+    const e = estados.find((x) => x.id === m.id);
+    const cor = { livre: '#22c55e', ocupada: '#ef4444', limpar: '#FACC15' }[e?.estado ?? 'livre'];
+    g.strokeStyle = cor;
+    g.lineWidth = 3;
+    g.beginPath();
+    m.pontos.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x * 640, y * 360));
+    g.closePath();
+    g.stroke();
+    const txt = `${m.nome} ${Math.floor((e?.segundos ?? 0) / 60)}:${String(Math.floor((e?.segundos ?? 0) % 60)).padStart(2, '0')}`;
+    const [x, y] = m.pontos[0];
+    g.fillStyle = cor;
+    g.fillRect(x * 640, y * 360 - 18, g.measureText(txt).width + 8, 18);
+    g.fillStyle = '#0c0c10';
+    g.fillText(txt, x * 640 + 4, y * 360 - 4);
+  }
+  if (marcando) {
+    g.fillStyle = '#FACC15';
+    for (const [x, y] of marcando) g.fillRect(x * 640 - 4, y * 360 - 4, 8, 8);
+  }
+}
+
+function painel() {
+  if (!salao) { $('al').replaceChildren(); $('fi').textContent = ''; return; }
+  const d = salao.estado(base + t);
+  $('al').replaceChildren(...d.alertas.map((a) => {
+    const x = Object.assign(document.createElement('div'), { className: 'a' });
+    x.append(Object.assign(document.createElement('span'), { textContent: a.texto }));
+    if (a.tipo === 'sem_atendimento') {
+      const b = Object.assign(document.createElement('button'), { textContent: 'Atendi' });
+      b.onpointerdown = () => salao.atender(a.mesa, base + t);
+      x.append(b);
+    }
+    return x;
+  }));
+  $('fi').innerText = salao.fila(base + t, Number($('p').value) || 1).slice(0, 3)
+    .map((m, i) => `${i + 1}º ${m.nome}: ${m.esperaSeg ? 'cerca de ' + Math.ceil(m.esperaSeg / 60) + ' min' : 'livre agora'}`).join('\n');
+  $('rel').textContent = emTexto(relatorio(salao.sessoes));
+}
+
+function passo() {
+  if (modo === 'sim') { t += 2; cena(); }          // 10 passos por segundo = 20x
+  else if (video.readyState >= 2) {
+    const agora = performance.now() / 1000;
+    t += ultimo ? Math.min(agora - ultimo, 2) : 0;
+    ultimo = agora;
+    g.drawImage(video, 0, 0, 640, 360);
+  } else return;
+  gp.drawImage(tela, 0, 0, 320, 180);
+  if (salao && visao.temReferencia()) {
+    salao.amostra(base + t, visao.ler(cinza(gp.getImageData(0, 0, 320, 180).data)));
+  }
+  desenharZonas();
+  painel();
+}
+
+function trocar(novo, texto) {
+  modo = novo;
+  mesas = novo === 'sim' ? EXEMPLO : [];
+  marcando = null;
+  ultimo = 0;
+  $('sim').className = novo === 'sim' ? 'on' : '';
+  $('msg').textContent = texto;
+  reiniciar();
+  if (novo === 'sim') { video.pause(); cena(); gp.drawImage(tela, 0, 0, 320, 180); fotografar(); }
+}
+function fotografar() {
+  if (!visao) return void ($('msg').textContent = 'Marque ao menos uma mesa primeiro.');
+  if (modo !== 'sim') { g.drawImage(video, 0, 0, 640, 360); gp.drawImage(tela, 0, 0, 320, 180); reiniciar(); }
+  visao.referencia(cinza(gp.getImageData(0, 0, 320, 180).data));
+  if (modo !== 'sim') $('msg').textContent = 'Referência do salão vazio guardada. Acompanhando.';
+}
+
+$('sim').onclick = () => trocar('sim', 'Salão simulado, 20x mais rápido. Toque em "Atendi" quando o alerta aparecer.');
+$('arq').onchange = (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  video.srcObject = null;
+  video.src = URL.createObjectURL(f);
+  video.play();
+  trocar('video', 'Marque as mesas, pare num momento com o salão vazio e toque em "Salão está vazio agora".');
+};
+$('cam').onclick = async () => {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: true });
+    video.srcObject = s;
+    await video.play();
+    trocar('camera', 'Câmera fixa: marque as mesas e, com elas vazias, toque em "Salão está vazio agora".');
+  } catch { $('msg').textContent = 'Não consegui abrir a câmera. Confira a permissão do navegador.'; }
+};
+$('ref').onclick = fotografar;
+$('marcar').onclick = () => {
+  marcando = [];
+  $('msg').textContent = 'Toque nos 4 cantos da mesa (com os assentos), em volta.';
+};
+tela.onclick = (e) => {
+  if (!marcando) return;
+  const r = tela.getBoundingClientRect();
+  marcando.push([+((e.clientX - r.left) / r.width).toFixed(3), +((e.clientY - r.top) / r.height).toFixed(3)]);
+  if (marcando.length < 4) return;
+  const n = mesas.length + 1;
+  const lugares = Number(prompt('Quantos lugares tem essa mesa?', '4')) || 4;
+  const nova = { id: `M${n}`, nome: `Mesa ${n}`, lugares, pontos: marcando };
+  marcando = null;
+  try {
+    criarVisao({ mesas: [nova], largura: 320, altura: 180 });
+    mesas = [...mesas, nova];
+    reiniciar();
+    $('msg').textContent = `${nova.nome} marcada. Com o salão vazio, toque em "Salão está vazio agora".`;
+  } catch { $('msg').textContent = 'Zona pequena demais. Marque de novo.'; }
+};
+$('baixar').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ mesas }, null, 2)], { type: 'application/json' }));
+  a.download = 'mesas.json';
+  a.click();
+};
+
+trocar('sim', 'Salão simulado, 20x mais rápido. Toque em "Atendi" quando o alerta aparecer.');
+setInterval(passo, 100);
+</script>
+</html>

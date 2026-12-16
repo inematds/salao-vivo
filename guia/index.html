@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salão Vivo — saiba qual mesa está esperando</title>
+<meta name="description" content="Sua mesa esperou e ninguém viu? O Salão Vivo avisa no celular qual mesa está sem garçom, qual precisa de limpeza e qual vai liberar, com a câmera que você já tem.">
+<meta property="og:title" content="A mesa esperou 5 minutos. O celular avisa qual.">
+<meta property="og:description" content="Use a câmera do seu salão para cuidar das mesas. Grátis no inema.club.">
+<meta property="og:image" content="https://inematds.github.io/salao-vivo/guia/assets/banner.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/salao-vivo/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/salao-vivo/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/salao-vivo/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+.relogio{display:flex;flex-direction:column;gap:6px}
+.relogio b{font:700 1.05rem "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.relogio b.r{border-color:var(--bad);color:var(--bad)}
+.aviso-cel{margin-top:12px;background:#FACC15;color:#0c0c10;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif}
+.botao-cena{margin-top:10px;border:1px solid var(--ok);color:var(--ok);border-radius:8px;padding:8px;text-align:center;font:700 .9rem Sora,sans-serif}
+.mesas3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mz{border:2px solid var(--line);border-radius:12px;padding:16px 4px;text-align:center;font-size:1.7rem}
+.mz small{display:block;font:600 .72rem Sora,sans-serif}
+.mz.verm{border-color:#ef4444}.mz.amar{border-color:#FACC15}.mz.verd{border-color:#22c55e}
+.porta{font:600 .9rem Sora,sans-serif;margin-bottom:8px}
+.ordem{margin:0;padding-left:1.2em;display:grid;gap:8px}
+.barras{display:flex;align-items:flex-end;gap:10px;height:130px;font:600 .72rem Sora,sans-serif;text-align:center}
+.barras div{flex:1}.barras i{display:block;background:#3B9EFF;border-radius:6px 6px 0 0;margin-bottom:4px}
+.barras .pico i{background:#FACC15}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🍽️ Salão Vivo</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Seções"><a href="#jeitos">Os 4 avisos</a><a href="#importantes">Questões</a><a href="#comecar">Na prática</a><a href="#prova">Medido</a></nav>
+  <span class="lang" aria-label="Idioma"><a class="on" aria-current="true" href="./">PT</a><a href="en/">EN</a><a href="es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Salão Vivo</span> <span class="esp">As mesas do seu restaurante, com a câmera que já está lá</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">A mesa está esperando.</span> <span class="l">O celular avisa qual é.</span> <span class="l">Com a câmera que já há.</span></span>
+</h1>
+<p class="lead">No pico, o cliente senta, ninguém percebe e ele fica esperando. O Salão Vivo olha as mesas pela câmera do salão, conta o tempo e avisa: mesa sem garçom há 5 minutos, mesa para limpar e a próxima que deve liberar. É um kit grátis, para experimentar no seu salão.</p>
+</div>
+<figure class="f2"><img alt="Salão Vivo: saiba qual mesa está esperando, com a câmera que o salão já tem" height="788" src="assets/banner.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copiar o pedido e começar</a>
+<a class="btn ghost" href="../app/">Ver o salão simulado</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Grátis e aberto. O salão simulado roda no navegador, sem instalar.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Sem reconhecimento facial. A imagem fica no seu computador.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Testado com salão simulado e vídeo criado para teste. Falta a prova num restaurante real.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Salão de restaurante com mesas" height="733" src="assets/hero.jpg" width="1100"/></figure>
+</div></header>
+
+<main>
+
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">Em uma frase</p>
+<p class="frase"><strong>Você fica sabendo na hora qual mesa precisa de gente, usando a câmera que o salão já tem.</strong> O kit gratuito traz três coisas:</p>
+<ul class="tres-j">
+<li>o motor, que olha cada mesa e conta o tempo;</li>
+<li>o painel no celular, com os avisos e o botão "Atendi";</li>
+<li>o relatório da semana, com os horários de pico.</li>
+</ul>
+<p class="mut">Um computador no restaurante fica ligado durante o serviço e recebe a imagem da câmera.</p>
+<h2 style="margin-top:44px">Como ele enxerga uma mesa</h2>
+<p class="sub">Você guarda uma imagem do salão vazio e marca cada mesa com quatro toques. Depois o programa compara. Se há algo diferente e se mexendo, a mesa está ocupada. Se há algo diferente e parado, sobrou louça. Se está igual ao vazio, está livre.</p>
+<p class="analogia"><b>Como no dia a dia:</b> é o jogo dos sete erros. Ele só olha o que mudou em cada mesa desde a foto do salão vazio, sem saber quem está ali.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Para quem</p>
+<h2>É para você se…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Dona de restaurante olhando o salão cheio" class="quem-img" height="507" loading="lazy" src="assets/quem-pico.jpg" width="760"/>
+<h3>Você perde mesas de vista no pico</h3>
+<p>Três pedidos, uma conta e o telefone. Enquanto isso, um casal sentou no canto e ninguém foi até lá.</p>
+<p class="usa">Usa: o aviso de 5 minutos</p></article>
+<article class="pub"><img alt="Dono de restaurante diante da fila na porta" class="quem-img" height="507" loading="lazy" src="assets/quem-fila.jpg" width="760"/>
+<h3>Você tem fila na porta</h3>
+<p>Tem mesa vazia com louça em cima e gente esperando do lado de fora. Você quer saber qual limpar e qual vai liberar antes.</p>
+<p class="usa">Usa: a limpeza e a fila</p></article>
+<article class="pub"><img alt="Dona de restaurante montando a escala num caderno" class="quem-img" height="507" loading="lazy" src="assets/quem-escala.jpg" width="760"/>
+<h3>Você monta a escala de cabeça</h3>
+<p>Sobra gente na terça e falta no sábado. Com o registro das mesas, você vê em que hora o salão realmente enche.</p>
+<p class="usa">Usa: o relatório da semana</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Os recursos do Salão Vivo" height="788" loading="lazy" src="assets/banner-grade.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">Como funciona</p>
+<h2>Da câmera ao aviso, em 3 passos</h2>
+<p class="sub">Você prepara uma vez. Depois o programa acompanha o serviço.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>Você marca as mesas</h3></header>
+<div class="quem"><span class="tag">Você</span><p>Toca nos quatro cantos de cada mesa na imagem da câmera e guarda uma imagem do salão vazio.</p></div>
+<p class="porque"><span>Por quê</span> A câmera precisa ficar parada. Se ela mudar de lugar, marque de novo.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>Ele acompanha cada mesa</h3></header>
+<div class="quem"><span class="tag prog">O programa</span><p>Olha duas imagens por segundo e diz se a mesa está livre, ocupada ou esperando limpeza, com um cronômetro.</p></div>
+<p class="porque"><span>Por quê</span> Quem só passa na frente não conta: é preciso ficar alguns segundos.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>A equipe recebe o aviso</h3></header>
+<div class="quem"><span class="tag prog">O programa</span><p>Mostra o aviso no painel aberto no celular.</p></div>
+<div class="quem"><span class="tag">Você</span><p>Quem foi à mesa toca em "Atendi".</p></div>
+<p class="porque"><span>Por quê</span> A câmera não sabe quem é garçom. O toque é o que informa o atendimento.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">Os 4 avisos</p>
+<h2>Mesa esperando, mesa suja, fila e pico</h2>
+<p class="sub">As cenas abaixo são exemplos com mesas e horários inventados, para mostrar o que aparece na tela.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan" data-cena="5" data-ms="800"><div class="ctl"><span>Mesa 4, sábado</span><button data-btn="" type="button">Pausar</button></div>
+<div class="relogio"><b data-at="1">0:00 sentaram</b><b data-at="2">2:00</b><b data-at="3">4:00</b><b class="r" data-at="4">5:00 sem garçom</b></div>
+<div class="aviso-cel" data-at="4">📱 Mesa 4: 5 min sem garçom</div>
+<div class="botao-cena" data-at="5">✓ Atendi</div></div>
+<div class="jl-txt">
+<p class="num">Aviso 1</p>
+<h3>Mesa esperando</h3>
+<p class="bom">Ninguém fica esquecido no canto.</p>
+<p>O cronômetro começa quando o grupo senta. Se passam 5 minutos sem alguém marcar "Atendi", o painel avisa qual é a mesa. Você pode mudar esse tempo.</p>
+<p class="analogia">Como no dia a dia: o alarme do forno. Você não precisa ficar olhando, ele chama.</p>
+<ul class="chips"><li>5 minutos, ajustável</li><li>um aviso por mesa</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="4" data-ms="900"><div class="ctl"><span>Mesa 2 liberou</span><button data-btn="" type="button">Pausar</button></div>
+<div class="mesas3"><div class="mz verm" data-at="1">👥<small>ocupada</small></div><div class="mz amar" data-at="2">🍽️<small>só a louça</small></div><div class="mz verd" data-at="4">✨<small>livre</small></div></div>
+<div class="aviso-cel" data-at="3">📱 Mesa 2 precisa de limpeza</div></div>
+<div class="jl-txt">
+<p class="num">Aviso 2</p>
+<h3>Mesa para limpar</h3>
+<p class="bom">A mesa volta mais cedo para quem está esperando.</p>
+<p>Quando o movimento para e a louça fica, o aviso sai depois de um minuto e meio. Quando a mesa volta a ficar como na imagem do salão vazio, ela passa sozinha para livre.</p>
+<p class="analogia">Como no dia a dia: a luz do carro que só apaga quando você põe o cinto. Ela some quando a coisa foi feita.</p>
+<ul class="chips"><li>livre, ocupada, a limpar</li><li>fecha sozinho</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="4" data-ms="900"><div class="ctl"><span>Grupo de 2 na porta</span><button data-btn="" type="button">Pausar</button></div>
+<div class="porta">🧑‍🤝‍🧑 esperando</div>
+<ol class="ordem"><li data-at="1"><b>Mesa 1</b> livre agora</li><li data-at="2"><b>Mesa 2</b> a limpar, cerca de 3 min</li><li data-at="3"><b>Mesa 5</b> ocupada há mais tempo</li></ol>
+<div class="aviso-cel" data-at="4">Chame o grupo para a Mesa 1</div></div>
+<div class="jl-txt">
+<p class="num">Aviso 3</p>
+<h3>Fila na porta</h3>
+<p class="bom">Você responde "quanto falta?" olhando o painel.</p>
+<p>Diga quantas pessoas são. O painel põe em ordem as mesas que cabem o grupo: livres, depois as que precisam de limpeza, depois as ocupadas há mais tempo. A espera é uma estimativa.</p>
+<p class="analogia">Como no dia a dia: a fila do banco com senha, só que aqui o número é o da mesa.</p>
+<ul class="chips"><li>por tamanho do grupo</li><li>espera estimada</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="5" data-ms="600"><div class="ctl"><span>Um sábado de exemplo</span><button data-btn="" type="button">Pausar</button></div>
+<div class="barras"><div data-at="1"><i style="height:30px"></i>12h</div><div data-at="2"><i style="height:54px"></i>13h</div><div data-at="3"><i style="height:44px"></i>19h</div><div class="pico" data-at="4"><i style="height:100px"></i>20h</div><div data-at="5"><i style="height:70px"></i>21h</div></div>
+<div class="aviso-cel" data-at="5">20h: 9 mesas, escale 3 garçons</div></div>
+<div class="jl-txt">
+<p class="num">Aviso 4</p>
+<h3>Horário de pico</h3>
+<p class="bom">A escala sai do que aconteceu no salão.</p>
+<p>O relatório junta as mesas por dia e hora e sugere quantos garçons pôr, pela conta que você escolhe (o padrão é um para cada quatro mesas). Ele só conhece os dias em que ficou ligado.</p>
+<p class="analogia">Como no dia a dia: o caderno de fiado, que lembra o que a cabeça esquece.</p>
+<ul class="chips"><li>por dia e hora</li><li>você escolhe mesas por garçom</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>Mesa esperando</th><th>Limpeza</th><th>Fila</th><th>Pico</th></tr></thead>
+<tbody>
+<tr><th>Quando aparece</th><td>5 min sem "Atendi"</td><td>louça parada na mesa</td><td>quando você pergunta</td><td>depois do serviço</td></tr>
+<tr><th>Quem usa</th><td>garçom</td><td>quem limpa</td><td>quem recebe na porta</td><td>quem faz a escala</td></tr>
+<tr><th>O que fazer</th><td>ir à mesa e marcar</td><td>limpar</td><td>chamar o grupo</td><td>ajustar a equipe</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Questões importantes</p>
+<h2>Duas perguntas antes de ligar a câmera</h2>
+<div class="questao">
+<h3 class="q-tit">1. Funciona no meu salão?</h3>
+<p class="sub">Ainda não sei. O kit passou nos testes com salão simulado e com um vídeo criado para teste, mas não foi usado num restaurante real.</p>
+<div class="duas">
+<div class="bloco">
+<h3>O que pode atrapalhar</h3>
+<p>Câmera muito baixa ou de lado, garçom parado na frente de uma mesa, sol batendo pela janela, cadeira arrastada para outro lugar e cliente que fica imóvel por muito tempo.</p>
+</div>
+<div class="bloco">
+<h3>Como descobrir sem risco</h3>
+<p>Grave um serviço, rode o kit em cima da gravação e compare com o que você viu. Só ponha os avisos na mão da equipe depois disso.</p>
+</div>
+</div>
+<p class="analogia"><b>Como no dia a dia:</b> funcionário novo. Primeiro você acompanha, depois confia.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit">2. Posso filmar clientes e funcionários?</h3>
+<p class="sub">Câmera no salão envolve a lei de proteção de dados (LGPD). O kit ajuda a guardar pouco, mas as obrigações continuam sendo do restaurante.</p>
+<div class="duas">
+<div class="bloco">
+<h3>O que o kit faz</h3>
+<ul class="lista sim">
+<li><div><strong>Não identifica ninguém</strong><span>não há reconhecimento facial.</span></div></li>
+<li><div><strong>Não grava a imagem</strong><span>guarda só a hora em que cada mesa foi usada e atendida.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>O que fica com você</h3>
+<ul class="lista">
+<li><div><strong>Avisar quem entra</strong><span>uma placa dizendo que há câmera e para que serve.</span></div></li>
+<li><div><strong>Falar com a equipe</strong><span>o aviso é sobre a mesa; não use para vigiar pessoa. Na dúvida, consulte quem cuida da parte jurídica.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Como no dia a dia:</b> contar quantas cadeiras estão ocupadas não exige saber o nome de quem sentou.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Antes de instalar</p>
+<h2>O que você precisa ter, e o que o kit não promete</h2>
+<div class="duas">
+<div class="bloco">
+<h3>Você precisa de</h3>
+<ul class="lista sim">
+<li><div><strong>Uma câmera fixa que enxergue as mesas</strong><span>a de segurança serve se ela entregar o vídeo pela rede (o instalador da câmera sabe informar esse endereço, chamado RTSP).</span></div></li>
+<li><div><strong>Um computador ligado no restaurante</strong><span>com dois programas gratuitos, Node.js e FFmpeg. A sua IA pode instalar, com o seu sim.</span></div></li>
+<li><div><strong>Claude Code ou Codex</strong><span>para o jeito mais fácil: são IAs que mexem em arquivos no seu computador. O kit é grátis; a IA usa a sua assinatura. Testado em Linux em 16/12/2026.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>O kit não promete</h3>
+<ul class="lista">
+<li><div><strong>Vender mais</strong><span>não há medição de ganho em restaurante.</span></div></li>
+<li><div><strong>Acertar toda mesa</strong><span>ele vê mudança na imagem, não entende a cena.</span></div></li>
+<li><div><strong>Chegar com o celular tocando sozinho</strong><span>o aviso aparece no painel aberto na tela.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">Na prática</p>
+<h2>Para começar, cole este pedido na sua IA</h2>
+<ol class="tres">
+<li><p>Veja o <a href="../app/">salão simulado</a> no navegador.</p></li>
+<li><p>Abra o Claude Code ou o Codex numa pasta sua e cole o pedido.</p></li>
+<li><p>Faça o primeiro teste com uma gravação do salão vazio e cheio, antes de usar ao vivo.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>O texto é para a IA. Você só precisa copiar.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copiar o pedido</span></button>
+</div>
+<pre id="pedidoTxt">Leia o repositório https://github.com/inematds/salao-vivo (o README e o PLAYBOOK.md). Me explique em linguagem simples o que ele faz e o que não faz. Não instale nem mude nada antes do meu sim. Com o meu sim: baixe o kit numa pasta minha, instale o que faltar, rode os testes e me mostre o resultado. Depois me ajude a marcar as mesas numa gravação do meu salão, rode o kit em cima dela e compare os avisos com o que aconteceu. Só então me ajude a ligar na câmera. Nunca mostre a senha da câmera na tela nem a grave no projeto.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Quer só ver, sem instalar?</h3><p class="mut">Abra o <a href="../app/">salão simulado</a>. Lá também dá para testar um vídeo seu, que não sai do aparelho.</p></div>
+<div class="bloco"><h3>Onde baixar?</h3><p class="mut">Não há instalador. O repositório é <a href="https://github.com/inematds/salao-vivo" target="_blank" rel="noopener">github.com/inematds/salao-vivo</a>.</p></div>
+<div class="bloco"><h3>É técnico?</h3><p class="mut">Os comandos estão no <a href="https://github.com/inematds/salao-vivo/blob/main/README.md" target="_blank" rel="noopener">README</a>. Para montar do zero, veja o <a href="https://github.com/inematds/salao-vivo/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">playbook</a>.</p></div>
+</div>
+</div></div></section>
+
+<!-- VIDEO: explicavideo salao-vivo -->
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Medido</p>
+<h2>O que foi conferido, e o que não foi</h2>
+<div class="numeros">
+<div class="numero"><b>10 de 10</b><span>testes automáticos passando em 16/12/2026, entre eles o aviso de 5 minutos, a limpeza, a fila e o relatório.</span></div>
+<div class="numero"><b>1</b><span>teste de ponta a ponta com arquivo de vídeo criado para isso: os dois avisos saíram.</span></div>
+<div class="numero"><b>0</b><span>restaurantes reais testados até agora.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">A ideia de partida foi um anúncio em vídeo sobre IA em restaurantes. O código e as imagens daqui são próprios.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Perguntas</p>
+<h2>Perguntas antes de começar</h2>
+<div class="faq">
+<details><summary>Preciso comprar câmera nova?</summary><p>Não necessariamente. Se a sua é fixa, enxerga as mesas e entrega o vídeo pela rede, dá para tentar com ela.</p></details>
+<details><summary>Preciso saber programar?</summary><p>Não para ver o salão simulado. Para instalar, o pedido acima deixa a sua IA fazer os passos e perguntar antes.</p></details>
+<details><summary>Custa alguma coisa?</summary><p>O kit é grátis e aberto. Ele não usa serviço pago para olhar as mesas. A IA que ajuda a instalar usa a sua assinatura.</p></details>
+<details><summary>A imagem vai para a internet?</summary><p>Não. O programa roda no seu computador e o painel fica na sua rede.</p></details>
+<details><summary>Ele sabe quando o garçom chegou?</summary><p>Não. Alguém toca em "Atendi". É simples e não depende de reconhecer pessoa.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>Quantas mesas esperaram hoje sem ninguém ver?</h2>
+<p>O Salão Vivo está grátis no inema.club, direto na internet.</p>
+<div class="cta"><a class="btn" href="#comecar">Copiar o pedido e começar</a></div>
+<p class="tresv"><a href="https://github.com/inematds/salao-vivo/blob/main/PLAYBOOK.md">Construir do zero (playbook)</a> · <a href="https://github.com/inematds/salao-vivo">O kit no GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Rodapé">
+    <span>Salão Vivo · kit do INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/salao-vivo" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Tema claro", "temaEscuro": "Tema escuro", "copiado": "Copiado", "avisoCopiado": "Pedido copiado.", "selecione": "Selecione o texto e copie", "pausar": "Pausar", "repetir": "Repetir"};
+(function(){
+  var K='salao-vivo-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>
