@@ -12,6 +12,8 @@ A free kit for restaurants that already have a camera in the dining room. It mon
 
 **https://inematds.github.io/salao-vivo/guia/en/** · [Simulated dining room in your browser](https://inematds.github.io/salao-vivo/app/)
 
+🎬 Video (in Portuguese): https://www.youtube.com/watch?v=7yLFTC0dkDE · Short: https://www.youtube.com/watch?v=ysdk7mpVpuI
+
 To get started with your AI assistant, paste this into Claude Code or Codex.
 
 ```text

@@ -12,6 +12,8 @@ Um kit grátis para restaurante que já tem câmera no salão. Ele olha cada mes
 
 **https://inematds.github.io/salao-vivo/guia/** · Salão simulado no navegador: https://inematds.github.io/salao-vivo/app/
 
+🎬 Vídeo: https://www.youtube.com/watch?v=7yLFTC0dkDE · Short: https://www.youtube.com/watch?v=ysdk7mpVpuI
+
 Para começar pela sua IA, cole no Claude Code ou no Codex:
 
 ```

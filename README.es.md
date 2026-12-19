@@ -12,6 +12,8 @@ Un kit gratuito para restaurantes que ya tienen una cámara en el salón. Monito
 
 **https://inematds.github.io/salao-vivo/guia/es/** · Salón simulado en el navegador — https://inematds.github.io/salao-vivo/app/
 
+🎬 Video (en portugués): https://www.youtube.com/watch?v=7yLFTC0dkDE · Short: https://www.youtube.com/watch?v=ysdk7mpVpuI
+
 Para empezar con tu asistente de IA, pega este mensaje en Claude Code o Codex.
 
 ```
