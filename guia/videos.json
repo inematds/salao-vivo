@@ -1,0 +1,25 @@
+{
+ "versao": 1,
+ "videos": [
+  {
+   "id": "ysdk7mpVpuI",
+   "tipo": "short",
+   "formato": "9:16",
+   "idioma": "pt",
+   "titulo": "A mesa está esperando? O Salão Vivo avisa qual, pela câmera que o seu restaurante já te #shorts",
+   "data": "2026-12-19",
+   "canal": "",
+   "fonte": "manual"
+  },
+  {
+   "id": "7yLFTC0dkDE",
+   "tipo": "explicativo",
+   "formato": "16:9",
+   "idioma": "pt",
+   "titulo": "A mesa está esperando? O Salão Vivo avisa qual, pela câmera que o seu restaurante já tem",
+   "data": "2026-12-18",
+   "canal": "",
+   "fonte": "manual"
+  }
+ ]
+}
