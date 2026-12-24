@@ -20,6 +20,25 @@ Para empezar con tu asistente de IA, pega este mensaje en Claude Code o Codex.
 Lee el repositorio https://github.com/inematds/salao-vivo (el README y el PLAYBOOK.md). Explícame en palabras sencillas qué hace y qué no hace. No instales ni cambies nada hasta que te dé permiso.
 ```
 
+## Qué incluye el kit
+
+Este kit te ayuda a saber al instante qué mesa espera atención, cuál hay que limpiar y cuál se va a desocupar primero, con la cámara que ya tiene el restaurante. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Lector de la cámara](kit/camera.js)**: recibe el video de la cámara por la red o desde una grabación y abre el panel para el equipo.
+- **[Ojo de las mesas](kit/visao.js)**: compara cada mesa con la foto del salón vacío e indica si hay algo ahí y si algo se movió, sin identificar personas.
+- **[Reglas del salón](kit/motor.js)**: mide el tiempo de cada mesa, avisa tras 5 minutos sin atención o si falta limpiar, y estima cuál se desocupa primero.
+- **[Panel en el celular](kit/painel.html)**: muestra mesas, avisos, la fila en la entrada y el botón "Atendi"; emite un pitido si está abierto y con el sonido activado.
+- **[Informe de horarios pico](kit/relatorio.js)**: resume los horarios de mayor actividad, el tiempo promedio en las mesas y cuántos meseros programar en cada pico.
+- **[Demostración y marcador de mesas](app/index.html)**: muestra un salón simulado en el navegador y te permite marcar tus mesas con cuatro toques, sobre tu video.
+
+**Lo que viene incluido**
+
+- **[Playbook con prompts (en portugués)](PLAYBOOK.md)**: enseña a armar el proyecto desde cero, con pedidos listos para tu IA y el paso de ajuste a tu salón.
+- **[Salón ficticio para pruebas](kit/cena.js)**: dibuja tres mesas con gente o platos, para probar el programa sin grabar a nadie.
+- **[Pruebas automáticas](tests/salao.test.js)**: verifica las reglas, la lectura de la imagen, los avisos y el informe usando el salón ficticio.
+
 ---
 
 ## Instalación técnica

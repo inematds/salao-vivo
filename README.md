@@ -20,6 +20,25 @@ Para começar pela sua IA, cole no Claude Code ou no Codex:
 Leia o repositório https://github.com/inematds/salao-vivo (o README e o PLAYBOOK.md). Me explique em linguagem simples o que ele faz e o que não faz. Não instale nem mude nada antes do meu sim.
 ```
 
+## O que vem no kit
+
+Este kit serve para você saber na hora qual mesa espera garçom, qual precisa de limpeza e qual deve liberar primeiro, com a câmera que o salão já tem. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Leitor da câmera](kit/camera.js)**: recebe o vídeo da câmera pela rede ou de uma gravação e abre o painel para a equipe.
+- **[Olho das mesas](kit/visao.js)**: compara cada mesa com a foto do salão vazio e diz se há algo ali e se algo se mexeu, sem identificar pessoas.
+- **[Regras do salão](kit/motor.js)**: conta o tempo de cada mesa, avisa após 5 minutos sem garçom ou se falta limpar, e estima qual libera primeiro.
+- **[Painel no celular](kit/painel.html)**: mostra mesas, avisos, fila da porta e o botão "Atendi"; apita se estiver aberto e com o som ligado.
+- **[Relatório de pico](kit/relatorio.js)**: resume os horários mais cheios, o tempo médio nas mesas e quantos garçons escalar em cada pico.
+- **[Demonstração e marcador de mesas](app/index.html)**: mostra um salão simulado no navegador e deixa marcar suas mesas com quatro toques, sobre o seu vídeo.
+
+**O que vem junto**
+
+- **[Playbook com prompts](PLAYBOOK.md)**: ensina a montar o projeto do zero, com pedidos prontos para a sua IA e o passo de ajuste ao seu salão.
+- **[Salão de mentira para testes](kit/cena.js)**: desenha três mesas com gente ou pratos, para testar o programa sem filmar ninguém.
+- **[Testes automáticos](tests/salao.test.js)**: confere as regras, a leitura da imagem, os avisos e o relatório usando o salão de mentira.
+
 ---
 
 ## Instalação técnica

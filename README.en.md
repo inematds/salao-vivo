@@ -20,6 +20,25 @@ To get started with your AI assistant, paste this into Claude Code or Codex.
 Read the repository at https://github.com/inematds/salao-vivo (the README and PLAYBOOK.md). Explain in plain language what it does and what it doesn't do. Wait for my approval before installing or changing anything.
 ```
 
+## What’s in the kit
+
+This kit helps you know right away which table is waiting for a server, which one needs cleaning, and which one should open up first, using the camera your dining room already has. Here’s what you get:
+
+**The main parts**
+
+- **[Camera reader](kit/camera.js)**: receives the camera feed over the network or from a recording and opens the dashboard for the team.
+- **[Table watcher](kit/visao.js)**: compares each table with the picture of the empty dining room and tells whether something is there and whether it moved, without identifying anyone.
+- **[Dining room rules](kit/motor.js)**: tracks the time for each table, alerts you after 5 minutes with no server or when a table needs cleaning, and estimates which one will open up first.
+- **[Dashboard on your phone](kit/painel.html)**: shows tables, alerts, the waitlist at the door, and the "Atendi" button; it beeps if it's open and the sound is on.
+- **[Peak hours report](kit/relatorio.js)**: sums up your busiest times, the average time at each table, and how many servers to schedule for each peak.
+- **[Demo and table marker](app/index.html)**: shows a simulated dining room in your browser and lets you mark your tables with four taps, on top of your own video.
+
+**What's included**
+
+- **[Playbook with prompts (in Portuguese)](PLAYBOOK.md)**: teaches you how to build the project from scratch, with ready-made requests for your AI and the step for adjusting it to your dining room.
+- **[Pretend dining room for testing](kit/cena.js)**: draws three tables with people or dishes, so you can test the program without filming anyone.
+- **[Automated tests](tests/salao.test.js)**: check the rules, the image reading, the alerts, and the report using the pretend dining room.
+
 ---
 
 ## Technical setup
