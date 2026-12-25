@@ -20,6 +20,13 @@ To get started with your AI assistant, paste this into Claude Code or Codex.
 Read the repository at https://github.com/inematds/salao-vivo (the README and PLAYBOOK.md). Explain in plain language what it does and what it doesn't do. Wait for my approval before installing or changing anything.
 ```
 
+## How much it costs
+
+The guide and the kit are free, and tracking the tables has no usage fees. You need to already have a fixed camera and a computer that stays on during service. If you want help from the AI to install it, the AI uses your subscription: check the price on the official website.
+
+- **🧠 AI:** Claude Code or Codex explains the kit, installs it with your permission, and helps adjust the alerts. Only that help counts against your plan's limit.
+- **⚙️ Software, no AI:** Reading the camera feed, tracking time at each table, alerts, the dashboard on your phone, and the report all run on the computer at the restaurant, with no AI model.
+
 ## What’s in the kit
 
 This kit helps you know right away which table is waiting for a server, which one needs cleaning, and which one should open up first, using the camera your dining room already has. Here’s what you get:

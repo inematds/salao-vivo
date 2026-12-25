@@ -20,6 +20,13 @@ Para começar pela sua IA, cole no Claude Code ou no Codex:
 Leia o repositório https://github.com/inematds/salao-vivo (o README e o PLAYBOOK.md). Me explique em linguagem simples o que ele faz e o que não faz. Não instale nem mude nada antes do meu sim.
 ```
 
+## Quanto custa
+
+O guia e o kit são gratuitos, e acompanhar as mesas não tem cobrança por uso. Você precisa já ter uma câmera fixa e um computador ligado no serviço. Se quiser ajuda da IA para instalar, ela usa a sua assinatura: confira o preço no site oficial.
+
+- **🧠 IA:** Claude Code ou Codex explica o kit, instala com o seu sim e ajuda a ajustar os avisos. Só essa ajuda gasta o limite do seu plano.
+- **⚙️ Programa, sem IA:** Leitura da câmera, tempo de cada mesa, avisos, painel no celular e relatório rodam no computador do restaurante, sem modelo de IA.
+
 ## O que vem no kit
 
 Este kit serve para você saber na hora qual mesa espera garçom, qual precisa de limpeza e qual deve liberar primeiro, com a câmera que o salão já tem. Para isso, você recebe:
